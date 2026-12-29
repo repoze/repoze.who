@@ -229,7 +229,7 @@ def make_test_middleware(app, global_conf):
     [plugin:htpasswd]
     use = repoze.who.plugins.htpasswd:HTPasswdPlugin
     filename = <...>
-    check_fn = repoze.who.plugins.htpasswd:crypt_check
+    check_fn = bcrypt:checkpw
 
     [general]
     request_classifier = repoze.who.classifiers:default_request_classifier

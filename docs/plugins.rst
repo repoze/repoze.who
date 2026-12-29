@@ -128,16 +128,8 @@ authentication, identification, challenge and metadata provision.
   the unencrypted password provided by the identifier plugin, and the
   hashed value is the value stored in the htpasswd file.  If the
   hashed value of the password matches the hash, this callable should
-  return True.  A default implementation named ``crypt_check`` is
-  available for use as a check function (on UNIX) as
-  ``repoze.who.plugins.htpasswd:crypt_check``; it assumes the values
-  in the htpasswd file are encrypted with the UNIX ``crypt`` function.
-
-.. note::
-   The ``crypt`` module is not available in the standard library for
-   Python >= 3.13.  Recommended replacement for the checker function
-   we provide here (``repoze.who.plugins.htpasswd:crypt_check``) is the
-   ``bcrypt.checkpw`` function (see https://pypi.org/projects/bcrypt/).
+  return True.  Recommended checker function is the ``bcrypt.checkpw``
+  function (see https://pypi.org/projects/bcrypt/).
 
 .. module:: repoze.who.plugins.redirector
 

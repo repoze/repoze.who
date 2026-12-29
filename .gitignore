@@ -9,3 +9,4 @@ docs/_build/
 .coverage.py*
 coverage.xml
 nosetests.xml
+.venv

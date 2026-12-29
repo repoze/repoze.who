@@ -2,8 +2,11 @@ import base64
 import hashlib
 import io
 import os
-import warnings
 
+try:
+    import bcrypt
+except ImportError:  # pragma: NO COVER pypy
+    bcrypt = None
 import pytest
 from zope.interface import verify
 
@@ -120,46 +123,6 @@ def test_authenticate_bad_filename_logs_to_repoze_who_logger():
     assert "could not open htpasswd" in logger.warnings[0]
 
 
-@pytest.mark.skipif(not htpasswd.HAS_CRYPT, reason="crypt not available")
-def test_crypt_check_hit():
-    import crypt
-
-    salt = "123"
-    hashed = crypt.crypt("password", salt)
-
-    with warnings.catch_warnings(record=True) as logged:
-        assert htpasswd.crypt_check("password", hashed)
-
-    assert len(logged) == 1
-    record = logged[0]
-    assert record.category is UserWarning
-    assert "'crypt' module is deprecated" in str(record.message)
-
-
-@pytest.mark.skipif(not htpasswd.HAS_CRYPT, reason="crypt not available")
-def test_crypt_check_miss():
-    import crypt
-
-    salt = "123"
-    hashed = crypt.crypt("password", salt)
-
-    with warnings.catch_warnings(record=True) as logged:
-        assert not htpasswd.crypt_check("notpassword", hashed)
-
-    assert len(logged) == 1
-    record = logged[0]
-    assert record.category is UserWarning
-    assert "'crypt' module is deprecated" in str(record.message)
-
-
-@pytest.mark.skipif(htpasswd.HAS_CRYPT, reason="crypt available")
-def test_crypt_check_gone():
-    from repoze.who.plugins.htpasswd import CryptModuleNotImportable
-
-    with pytest.raises(CryptModuleNotImportable):
-        htpasswd.crypt_check("password", "hashed")
-
-
 def test_sha1_check_w_password_str():
     password = "password"
     b_password = password.encode("ascii")
@@ -199,13 +162,14 @@ def test_factory_no_check_fn_raises():
         htpasswd.make_plugin("foo")
 
 
+@pytest.mark.skipif(bcrypt is None, reason="pypy3")
 def test_factory():
     plugin = htpasswd.make_plugin(
         "foo",
-        "repoze.who.plugins.htpasswd:crypt_check",
+        "bcrypt:checkpw",
     )
     assert plugin.filename == "foo"
-    assert plugin.check is htpasswd.crypt_check
+    assert plugin.check is bcrypt.checkpw
 
 
 class DummyLogger:

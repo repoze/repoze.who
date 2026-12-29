@@ -1,20 +1,12 @@
 import base64
 import hashlib
-import importlib.util
 import itertools
-import warnings
 
 from zope.interface import implementer
 
 from repoze.who import _helpers
 from repoze.who.interfaces import IAuthenticator
 from repoze.who.utils import resolveDotted
-
-_spec = importlib.util.find_spec("crypt")
-HAS_CRYPT = _spec is not None
-
-if HAS_CRYPT:
-    import crypt
 
 
 class FilenameRequired(ValueError):
@@ -112,29 +104,6 @@ def _same_string(x, y):
         )
     )
     return len(mismatches) == 0
-
-
-if not HAS_CRYPT:
-
-    class CryptModuleNotImportable(RuntimeError):
-        def __init__(self):
-            super().__init__(
-                "'crypt' module is not importable. "
-                "Try 'bcrypt.checkpw' instead?"
-            )
-
-
-def crypt_check(password, hashed):
-
-    if not HAS_CRYPT:
-        raise CryptModuleNotImportable()
-
-    warnings.warn(
-        "'crypt' module is deprecated -- try 'bcrypt.checkpw' instead?",
-        stacklevel=2,
-    )
-    salt = hashed[:2]
-    return _same_string(hashed, crypt.crypt(password, salt))
 
 
 def sha1_check(password, hashed):

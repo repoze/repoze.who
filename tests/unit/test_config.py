@@ -611,7 +611,7 @@ realm = 'sample'
 [plugin:htpasswd]
 use = repoze.who.plugins.htpasswd:make_plugin
 filename = %(here)s/etc/passwd
-check_fn = repoze.who.plugins.htpasswd:crypt_check
+check_fn = repoze.who.plugins.htpasswd:plain_check
 
 [general]
 request_classifier = repoze.who.classifiers:default_request_classifier
