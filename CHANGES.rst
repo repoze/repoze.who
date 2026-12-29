@@ -1,6 +1,13 @@
 repoze.who Changelog
 ====================
 
+3.3.0 (unreleased)
+------------------
+
+- Add support for Python 3.15.
+
+- Drop support for Python 3.10.
+
 3.2.0 (2026-09-17)
 ------------------
 
