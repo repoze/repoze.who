@@ -4,6 +4,8 @@ repoze.who Changelog
 3.3.0 (unreleased)
 ------------------
 
+- Remove deprecated ``repoze.who.plugins.htpasswd.crypt_check`` helper.
+
 - Add support for Python 3.15.
 
 - Drop support for Python 3.10.
